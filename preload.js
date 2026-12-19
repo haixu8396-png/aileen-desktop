@@ -3,6 +3,14 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
   appInfo: () => ipcRenderer.invoke('app:info'),
+  getUpdateStatus: () => ipcRenderer.invoke('updates:status'),
+  checkForUpdates: () => ipcRenderer.invoke('updates:check'),
+  installUpdate: () => ipcRenderer.invoke('updates:install'),
+  onUpdateStatus: (cb) => {
+    const fn = (_e, status) => cb(status);
+    ipcRenderer.on('updates:changed', fn);
+    return () => ipcRenderer.removeListener('updates:changed', fn);
+  },
   writeClipboard: (text) => ipcRenderer.invoke('clipboard:write', text),
   setWindowChrome: (payload) => ipcRenderer.invoke('window:chrome', payload),
   listModels: () => ipcRenderer.invoke('models:list'),

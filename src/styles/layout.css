@@ -9,6 +9,10 @@
   grid-template-rows: var(--titlebar-h) minmax(0, 1fr);
   height: 100vh;
   background: var(--app-bg);
+  background-image: var(--background-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
   transition: grid-template-columns var(--dur-2) var(--ease);
 }
 #app.side-collapsed { grid-template-columns: var(--sidebar-w-collapsed) minmax(0, 1fr); }
@@ -23,7 +27,7 @@
   height: var(--titlebar-h);
   padding: 0 12px;
   padding-right: 150px; /* 给系统按钮区留位 */
-  background: var(--surface);
+  background: var(--sidebar-bg);
   border-bottom: 1px solid var(--border);
   -webkit-app-region: drag;
   user-select: none;
@@ -42,7 +46,7 @@
   min-height: 0;
   padding: var(--sp-4) var(--sp-3);
   gap: var(--sp-3);
-  background: var(--surface);
+  background: var(--sidebar-bg);
   border-right: 1px solid var(--border);
 }
 .side-brand {
@@ -72,7 +76,7 @@
 }
 .nav-item:hover { background: var(--surface-soft); color: var(--text-primary); }
 .nav-item .ico { width: 17px; height: 17px; }
-.nav-item.on { background: var(--accent-soft); color: var(--accent-hover); font-weight: 600; }
+.nav-item.on { background: var(--accent-soft); color: var(--text-primary); font-weight: 650; box-shadow: inset 3px 0 var(--accent); }
 .nav-item.on .ico { color: var(--accent); }
 .nav-item .nav-count {
   margin-left: auto; font-size: var(--fs-2xs); color: var(--text-tertiary);
@@ -137,7 +141,7 @@
 
 /* 折叠态：导航只剩图标；品牌与折叠按钮都在标题栏里，不受影响 */
 #app.side-collapsed #sidebar { padding: var(--sp-4) var(--sp-2); }
-#app.side-collapsed .nav-item span,
+#app.side-collapsed .nav-item [data-i18n],
 #app.side-collapsed .nav-item .nav-count,
 #app.side-collapsed .side-chars,
 #app.side-collapsed .side-status { display: none; }
@@ -148,17 +152,35 @@
 
 /* ---------- 主内容 ---------- */
 #content { grid-row: 2; position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--app-bg); }
+html[data-visual^='glass'] #content { background: color-mix(in srgb, var(--app-bg) 38%, transparent); backdrop-filter: blur(18px) saturate(1.12); -webkit-backdrop-filter: blur(18px) saturate(1.12); }
+html[data-visual^='glass'] #sidebar,
+html[data-visual^='glass'] #titlebar { background: color-mix(in srgb, var(--sidebar-bg) 42%, transparent); backdrop-filter: blur(20px) saturate(1.1); -webkit-backdrop-filter: blur(20px) saturate(1.1); }
+html[data-visual^='glass'] #sidebar { background: color-mix(in srgb, var(--sidebar-bg) 42%, transparent); backdrop-filter: blur(20px) saturate(1.1); -webkit-backdrop-filter: blur(20px) saturate(1.1); }
+html[data-visual^='glass'] #chat-header,
+html[data-visual^='glass'] .composer-box { background: var(--glass-composer); backdrop-filter: blur(16px) saturate(1.08); -webkit-backdrop-filter: blur(16px) saturate(1.08); }
+html[data-visual^='glass'] #composer { background: transparent; }
+html[data-visual='art'] #content {
+  background: linear-gradient(135deg, rgba(255, 246, 252, 0.72), rgba(244, 234, 247, 0.82));
+}
+html[data-visual='legacy'] {
+  --sidebar-w: 244px;
+  --sidebar-w-collapsed: 72px;
+  --composer-w: 900px;
+}
+html[data-theme='dark'][data-visual='art'] #content {
+  background: linear-gradient(135deg, rgba(48, 35, 51, 0.86), rgba(39, 30, 44, 0.92));
+}
 .page { display: none; flex-direction: column; min-height: 0; height: 100%; }
 .page.on { display: flex; }
 
 /* 通用页面头部（角色/记忆/任务/设备/设置） */
 .page-head {
-  display: flex; align-items: flex-end; gap: var(--sp-3);
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3);
   padding: var(--sp-6) var(--sp-8) var(--sp-4);
   border-bottom: 1px solid var(--border);
 }
 .page-head .ph-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.page-head h1 { font-size: var(--fs-3xl); font-weight: 600; letter-spacing: -0.01em; }
+.page-head h1 { font-size: var(--fs-3xl); font-weight: 660; }
 .page-head .ph-desc { font-size: var(--fs-sm); color: var(--text-secondary); }
 .page-head .ph-actions { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); }
 .page-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--sp-5) var(--sp-8) var(--sp-8); }
@@ -178,8 +200,10 @@
 #chat-name { font-size: var(--fs-lg); font-weight: 600; }
 #chat-desc { font-size: var(--fs-xs); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52ch; }
 #chat-status { flex: none; }
-.chat-actions { margin-left: auto; display: flex; align-items: center; gap: var(--sp-1); }
+.chat-actions { margin-left: auto; display: flex; align-items: center; gap: var(--sp-1); flex: none; }
 .chat-actions .icon-btn .ico { width: 18px; height: 18px; }
+.chat-actions .icon-btn:has(.chat-action-label) { width: auto; gap: 6px; padding-inline: 10px; }
+.chat-action-label { font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
 
 /* 任务提示：正在执行时顶栏低调的一行，点击去任务页看记录 */
 .chat-taskbar {
@@ -351,20 +375,18 @@
 #composer {
   flex: none;
   padding: 0 var(--sp-6) var(--sp-5);
-  background: linear-gradient(to top, var(--app-bg) 72%, rgba(246, 243, 240, 0));
+  background: var(--app-bg);
 }
-html[data-theme='dark'] #composer { background: linear-gradient(to top, var(--app-bg) 72%, rgba(33, 30, 35, 0)); }
 .composer-box {
   width: min(var(--composer-w), 100%);
   margin: 0 auto;
-  padding: 10px 12px 8px;
+  padding: 12px 14px 9px;
   background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
+  border-radius: var(--r-md);
   transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
 }
-.composer-box:focus-within { border-color: var(--accent); box-shadow: var(--shadow-2); }
+.composer-box:focus-within { border-color: var(--accent); }
 .composer-box.drag-over { border-style: dashed; border-color: var(--accent); background: var(--accent-soft); }
 #input {
   width: 100%; min-height: 44px; max-height: 200px;

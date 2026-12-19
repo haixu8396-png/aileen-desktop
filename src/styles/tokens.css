@@ -12,14 +12,20 @@
   color-scheme: light;
 
   /* ---- 颜色：浅色（默认） ---- */
-  --app-bg: #f6f3f0;
+  --app-bg: #f8f7fa;
+  --background-image: none;
+  --glass-opacity: 0.58;
+  --glass-panel: rgba(255, 252, 250, 0.58);
+  --glass-raised: rgba(255, 255, 255, 0.70);
+  --glass-composer: rgba(255, 255, 255, 0.32);
+  --sidebar-bg: #f0edf3;
   --surface: #fffcfa;
   --surface-raised: #ffffff;
   --surface-soft: #f0ebe8;
   --surface-sunken: #efebe7;
   --text-primary: #39333a;
   --text-secondary: #756d75;
-  --text-tertiary: #9b929a;
+  --text-tertiary: #746a75;
   --border: #e7dfe0;
   --border-strong: #d9cfd1;
   --accent: #c87898;
@@ -77,18 +83,45 @@
 
   /* ---- 布局尺寸 ---- */
   --titlebar-h: 38px;
-  --sidebar-w: 244px;
-  --sidebar-w-collapsed: 72px;
+  --sidebar-w: 224px;
+  --sidebar-w-collapsed: 64px;
   --topbar-h: 68px;
   --reading-w: 860px;
-  --composer-w: 900px;
+  --composer-w: 860px;
   --settings-nav-w: 216px;
+}
+
+/* 接手项目时的原始暖纸风格，作为默认桌面预设 */
+html[data-visual='legacy'] {
+  --app-bg: #f6f3f0;
+  --sidebar-bg: #f0ebe8;
+  --surface: #fffcfa;
+  --surface-raised: #ffffff;
+  --surface-soft: #f0ebe8;
+  --surface-sunken: #efebe7;
+  --text-tertiary: #9b929a;
+  --border: #e7dfe0;
+  --border-strong: #d9cfd1;
+  --shadow-color: 57, 51, 58;
+}
+html[data-theme='dark'][data-visual='legacy'] {
+  --app-bg: #211e23;
+  --sidebar-bg: #26222a;
+  --surface: #29252c;
+  --surface-raised: #322d35;
+  --surface-soft: #3a333d;
+  --surface-sunken: #262229;
+  --text-tertiary: #948a94;
+  --border: #453b46;
+  --border-strong: #544855;
+  --shadow-color: 8, 6, 9;
 }
 
 /* ---- 暖暗色 ---- */
 html[data-theme='dark'] {
   color-scheme: dark;
   --app-bg: #211e23;
+  --sidebar-bg: #26222a;
   --surface: #29252c;
   --surface-raised: #322d35;
   --surface-soft: #3a333d;
@@ -109,6 +142,61 @@ html[data-theme='dark'] {
   --overlay-glass: 41, 37, 44;
   --shadow-color: 8, 6, 9;
   --focus-ring: 0 0 0 2px var(--surface-raised), 0 0 0 4px rgba(218, 145, 173, 0.45);
+}
+
+html[data-visual='glass-clear'] {
+  --surface: var(--glass-panel);
+  --surface-raised: var(--glass-raised);
+  --surface-soft: rgba(255, 255, 255, 0.34);
+  --border: rgba(255, 255, 255, 0.48);
+  --border-strong: rgba(255, 255, 255, 0.72);
+}
+html[data-visual='art'] {
+  --app-bg: #f6f0f5;
+  --sidebar-bg: #eee6ef;
+  --surface: rgba(255, 249, 253, 0.94);
+  --surface-raised: #fffaff;
+  --surface-soft: #f4e8f1;
+  --border: #ead7e5;
+  --border-strong: #d9bfd3;
+  --accent: #b76796;
+  --accent-hover: #a55483;
+  --accent-soft: #f3dce9;
+  --shadow-color: 100, 67, 93;
+}
+html[data-theme='dark'][data-visual='art'] {
+  --app-bg: #28202b;
+  --sidebar-bg: #302534;
+  --surface: rgba(52, 39, 54, 0.96);
+  --surface-raised: #3d2e40;
+  --surface-soft: #463448;
+  --border: #5b435d;
+  --border-strong: #70516e;
+  --accent: #e29bc0;
+  --accent-hover: #efafd0;
+  --accent-soft: #56384e;
+  --shadow-color: 12, 7, 13;
+}
+html[data-visual='glass-soft'] {
+  --surface: var(--glass-panel);
+  --surface-raised: var(--glass-raised);
+  --surface-soft: rgba(255, 255, 255, 0.48);
+  --border: rgba(255, 255, 255, 0.38);
+  --border-strong: rgba(255, 255, 255, 0.62);
+}
+html[data-theme='dark'][data-visual='glass-clear'] {
+  --surface: var(--glass-panel);
+  --surface-raised: var(--glass-raised);
+  --surface-soft: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+}
+html[data-theme='dark'][data-visual='glass-soft'] {
+  --surface: var(--glass-panel);
+  --surface-raised: var(--glass-raised);
+  --surface-soft: rgba(255, 255, 255, 0.11);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
 }
 
 /* ---- 强调色变体：只改主色与主色柔底，其他令牌不动 ---- */

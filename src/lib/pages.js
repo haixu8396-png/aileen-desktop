@@ -14,6 +14,7 @@ import { parsePdf } from '../knowledge/parser.js';
 import { getSettings } from './settings.js';
 import { agentUiState, subscribeAgentUi } from './agent-state.js';
 import { statusText } from './agent-ui.js';
+import { shouldShowTaskWorkspace } from './task-display.js';
 
 // ---------------- 角色库 ----------------
 let charFilter = '';
@@ -378,7 +379,12 @@ export function renderTasksPage() {
       ? t('agent.budget', { n: st.round, max: st.roundBudget, seg: st.segments })
       : '';
   }
-  if (ws) ws.textContent = workspaceCache;
+  const showWorkspace = shouldShowTaskWorkspace(workspaceCache, st);
+  if (ws) {
+    ws.textContent = showWorkspace ? workspaceCache : '';
+    ws.title = showWorkspace ? workspaceCache : '';
+    ws.classList.toggle('hidden', !showWorkspace);
+  }
   if (dot) dot.className = 'status-dot' + (st.running ? ' warn' : ' off');
   setNavTaskCount(st.running ? 1 : 0);
 
@@ -389,7 +395,13 @@ export function renderTasksPage() {
         api.agentWorkspace().then((res) => {
           workspaceCache = (res && res.workspace) || '';
           const el = $('task-workspace');
-          if (el) el.textContent = workspaceCache;
+          const currentState = agentUiState();
+          const show = shouldShowTaskWorkspace(workspaceCache, currentState);
+          if (el) {
+            el.textContent = show ? workspaceCache : '';
+            el.title = show ? workspaceCache : '';
+            el.classList.toggle('hidden', !show);
+          }
         }).catch(() => {});
       }
     } catch (err) { /* 没有就算了 */ }

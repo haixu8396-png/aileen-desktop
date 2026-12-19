@@ -1,7 +1,7 @@
 {
   "name": "aileen",
   "productName": "AILEEN",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "桌面 AI 伴侣：Live2D 角色 + 多模型 LLM 对话 + 语音 + 屏幕视觉 + 电脑控制 + Minecraft/国际象棋，本地运行、数据私有",
   "license": "PolyForm-Noncommercial-1.0.0",
   "author": "AILEEN Contributors",
@@ -21,6 +21,14 @@
     "directories": {
       "output": "release"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "haixu8396-png",
+        "repo": "aileen-desktop",
+        "releaseType": "release"
+      }
+    ],
     "files": [
       "main.js",
       "preload.js",
@@ -53,6 +61,7 @@
       ]
     },
     "nsis": {
+      "artifactName": "${productName}.Setup.${version}.${ext}",
       "oneClick": true,
       "perMachine": false,
       "allowToChangeInstallationDirectory": false,
@@ -60,11 +69,15 @@
       "shortcutName": "AILEEN",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "${productName}.${version}.${ext}"
     }
   },
   "dependencies": {
     "@pixi/sound": "^6.0.1",
-    "dompurify": "^3.4.15",
+    "dompurify": "3.5.1",
+    "electron-updater": "^6.8.11",
     "js-chess-engine": "^2.4.6",
     "mineflayer": "^4.39.0",
     "mineflayer-pathfinder": "^2.4.5",
@@ -74,6 +87,7 @@
   "devDependencies": {
     "electron": "^44.1.0",
     "electron-builder": "^26.15.3",
+    "js-yaml": "4.3.2",
     "jsdom": "^30.0.1",
     "vite": "^8.2.2",
     "vitest": "^5.0.1"

@@ -29,12 +29,13 @@ export function gotoPage(name, opts = {}) {
   if (!target) return false;
   if (current !== name) {
     document.querySelectorAll('#content .page').forEach((p) => p.classList.toggle('on', p === target));
-    document.querySelectorAll('#side-nav .nav-item').forEach((b) => {
-      b.classList.toggle('on', b.dataset.page === name);
+    const parent = name === 'char-edit' ? 'characters' : name;
+    document.querySelectorAll('#sidebar .nav-item').forEach((b) => {
+      const active = b.dataset.page === parent;
+      b.classList.toggle('on', active);
+      if (active) b.setAttribute('aria-current', name === parent ? 'page' : 'location');
+      else b.removeAttribute('aria-current');
     });
-    // 设置页在导航里是「底部固定项」，不在 side-nav 里
-    const bottom = $('btn-settings-menu');
-    if (bottom) bottom.classList.toggle('on', name === 'settings');
     current = name;
   }
   if (typeof pageHooks[name] === 'function') {
@@ -51,16 +52,16 @@ export function gotoSettings(sec) {
 
 export function setSettingsSection(sec) {
   const sections = document.querySelectorAll('#settings-body .set-sec');
-  if (!sections.length) return false;
-  let hit = null;
-  sections.forEach((s) => {
-    const on = s.id === 'set-' + sec;
-    s.classList.toggle('on', on);
-    if (on) hit = s;
-  });
+  const hit = [...sections].find((s) => s.id === 'set-' + sec);
   if (!hit) return false;
+  sections.forEach((s) => {
+    s.classList.toggle('on', s === hit);
+  });
   document.querySelectorAll('#settings-nav button').forEach((b) => {
-    b.classList.toggle('on', b.dataset.sec === sec);
+    const active = b.dataset.sec === sec;
+    b.classList.toggle('on', active);
+    if (active) b.setAttribute('aria-current', 'true');
+    else b.removeAttribute('aria-current');
   });
   const body = $('settings-body');
   if (body) body.scrollTop = 0;
@@ -99,6 +100,24 @@ export function applyAppearance(app = {}) {
   const theme = resolveMode(mode);
   const root = document.documentElement;
   root.setAttribute('data-theme', theme);
+  const visual = ['legacy', 'paper', 'art', 'glass-clear', 'glass-soft'].includes(app.visual) ? app.visual : 'legacy';
+  root.setAttribute('data-visual', visual);
+  const glassOpacity = Math.max(0.18, Math.min(0.92, Number(app.glassOpacity) || 0.58));
+  root.style.setProperty('--glass-opacity', glassOpacity.toFixed(2));
+  if (theme === 'dark') {
+    root.style.setProperty('--glass-panel', `rgba(41, 37, 44, ${glassOpacity.toFixed(2)})`);
+    root.style.setProperty('--glass-raised', `rgba(50, 45, 53, ${Math.min(0.96, glassOpacity + 0.12).toFixed(2)})`);
+    root.style.setProperty('--glass-composer', `rgba(50, 45, 53, ${Math.min(0.62, Math.max(0.18, glassOpacity * 0.55)).toFixed(2)})`);
+  } else {
+    root.style.setProperty('--glass-panel', `rgba(255, 252, 250, ${glassOpacity.toFixed(2)})`);
+    root.style.setProperty('--glass-raised', `rgba(255, 255, 255, ${Math.min(0.96, glassOpacity + 0.12).toFixed(2)})`);
+    root.style.setProperty('--glass-composer', `rgba(255, 255, 255, ${Math.min(0.62, Math.max(0.18, glassOpacity * 0.55)).toFixed(2)})`);
+  }
+  if (visual !== 'paper' && typeof app.backgroundImage === 'string' && app.backgroundImage.startsWith('data:image/')) {
+    root.style.setProperty('--background-image', `url("${app.backgroundImage.replace(/["\\)]/g, '')}")`);
+  } else {
+    root.style.removeProperty('--background-image');
+  }
   // custom 不是预设之一：它靠行内 --accent 覆盖，data-accent 退回 rose 当底
   const accent = app.accent === 'custom' ? 'custom' : (ACCENTS[app.accent] ? app.accent : 'rose');
   root.setAttribute('data-accent', accent === 'custom' ? 'rose' : accent);
@@ -157,6 +176,89 @@ export function bindAppearanceControls() {
       await saveSettings(next);
     };
   }
+  const visualBox = $('visual-presets');
+  const syncVisual = () => {
+    const appearance = getSettings().appearance || {};
+    const visual = appearance.visual || 'legacy';
+    if (visualBox) visualBox.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.visual === visual));
+    const bg = $('appearance-background');
+    const clear = $('appearance-background-clear');
+    const enabled = visual !== 'legacy' && visual !== 'paper';
+    if (bg) bg.disabled = !enabled;
+    if (clear) clear.disabled = !enabled || !appearance.backgroundImage;
+  };
+  if (visualBox) {
+    visualBox.querySelectorAll('button').forEach((b) => {
+      b.onclick = async () => {
+        const s = getSettings();
+        const next = { ...s, appearance: { ...s.appearance, visual: b.dataset.visual } };
+        setSettingsCache(next);
+        applyAppearance(next.appearance);
+        syncVisual();
+        syncOpacity();
+        await saveSettings(next);
+      };
+    });
+  }
+  const bgInput = $('appearance-background');
+  if (bgInput) {
+    bgInput.onchange = async () => {
+      const file = bgInput.files && bgInput.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        toast(t('appearance.backgroundTooLarge'));
+        bgInput.value = '';
+        return;
+      }
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      }).catch(() => '');
+      if (!data.startsWith('data:image/')) return;
+      const s = getSettings();
+      const next = { ...s, appearance: { ...s.appearance, visual: (s.appearance.visual === 'paper' || s.appearance.visual === 'legacy') ? 'art' : s.appearance.visual, backgroundImage: data } };
+      setSettingsCache(next);
+      applyAppearance(next.appearance);
+      syncVisual();
+      await saveSettings(next);
+      toast(t('appearance.backgroundSaved'));
+    };
+  }
+  const bgClear = $('appearance-background-clear');
+  if (bgClear) {
+    bgClear.onclick = async () => {
+      const s = getSettings();
+      const next = { ...s, appearance: { ...s.appearance, backgroundImage: '' } };
+      setSettingsCache(next);
+      applyAppearance(next.appearance);
+      syncVisual();
+      await saveSettings(next);
+    };
+  }
+  const opacityInput = $('appearance-glass-opacity');
+  const opacityValue = $('appearance-glass-opacity-value');
+  const syncOpacity = () => {
+    const appearance = getSettings().appearance || {};
+    const value = Math.max(0.18, Math.min(0.92, Number(appearance.glassOpacity) || 0.58));
+    if (opacityInput) {
+      opacityInput.value = String(value);
+      opacityInput.disabled = appearance.visual === 'paper' || appearance.visual === 'legacy';
+    }
+    if (opacityValue) opacityValue.textContent = Math.round(value * 100) + '%';
+  };
+  if (opacityInput) {
+    opacityInput.oninput = () => {
+      const value = Number(opacityInput.value);
+      const s = getSettings();
+      const next = { ...s, appearance: { ...s.appearance, glassOpacity: value } };
+      setSettingsCache(next);
+      applyAppearance(next.appearance);
+      syncOpacity();
+    };
+    opacityInput.onchange = async () => { await saveSettings(getSettings()); };
+  }
   // 时间感知（设置 → 外观与常规）：让角色知道现在几点
   const ta = $('s-time-awareness');
   if (ta) {
@@ -182,6 +284,8 @@ export function bindAppearanceControls() {
     else if (mq.addListener) mq.addListener(onSys);
   } catch (err) { /* 老环境没有 matchMedia 就固定浅色 */ }
   syncMode();
+  syncVisual();
+  syncOpacity();
   root.setAttribute('data-reduce-motion', getSettings().appearance && getSettings().appearance.reduceMotion ? 'true' : 'false');
 }
 

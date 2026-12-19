@@ -203,6 +203,7 @@ async function boot() {
   window.dispatchEvent(new CustomEvent('aileen:settings-changed'));
   updateShellStatus();
   syncRealtimeUI();
+  bindUpdateUi();
 
   window.api.onOverlayState((st) => {
     const btn = $('btn-float-stage');
@@ -617,6 +618,57 @@ function openAboutModal() {
     }
   }
   $('modal-about').classList.remove('hidden');
+  refreshUpdateUi();
+}
+
+function updateStatusText(status) {
+  const value = status || {};
+  const key = {
+    idle: 'about.updateIdle',
+    development: 'about.updateDevelopment',
+    unsupported: 'about.updateUnsupported',
+    checking: 'about.updateChecking',
+    current: 'about.updateCurrent',
+    available: 'about.updateAvailable',
+    downloading: 'about.updateDownloading',
+    downloaded: 'about.updateDownloaded',
+    error: 'about.updateError',
+  }[value.state] || 'about.updateIdle';
+  return t(key, { version: value.version || '-', percent: Math.round(value.percent || 0) });
+}
+
+function renderUpdateUi(status) {
+  state.updateStatus = status || { state: 'idle' };
+  const label = $('about-update-status');
+  const check = $('btn-check-updates');
+  const install = $('btn-install-update');
+  if (label) label.textContent = updateStatusText(state.updateStatus);
+  if (check) check.disabled = ['checking', 'downloading'].includes(state.updateStatus.state);
+  if (install) install.classList.toggle('hidden', state.updateStatus.state !== 'downloaded');
+}
+
+function refreshUpdateUi() {
+  if (window.api && typeof window.api.getUpdateStatus === 'function') {
+    window.api.getUpdateStatus().then(renderUpdateUi).catch(() => {});
+  }
+}
+
+function bindUpdateUi() {
+  const check = $('btn-check-updates');
+  const install = $('btn-install-update');
+  if (check) check.onclick = async () => {
+    check.disabled = true;
+    try { renderUpdateUi(await window.api.checkForUpdates()); }
+    catch { renderUpdateUi({ state: 'error' }); }
+  };
+  if (install) install.onclick = () => window.api.installUpdate();
+  if (window.api && typeof window.api.onUpdateStatus === 'function') {
+    window.api.onUpdateStatus((status) => {
+      renderUpdateUi(status);
+      if (status && status.state === 'downloaded') toast(t('about.updateDownloaded', { version: status.version || '-' }));
+    });
+  }
+  refreshUpdateUi();
 }
 
 // ---------------- 语言切换 ----------------

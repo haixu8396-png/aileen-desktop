@@ -30,11 +30,11 @@
     </button>
 
     <div class="side-nav" id="side-nav">
-      <button class="nav-item on" data-page="chat"><span data-icon="chat"></span><span data-i18n="nav.chat">对话</span></button>
-      <button class="nav-item" data-page="characters"><span data-icon="person"></span><span data-i18n="nav.characters">角色</span></button>
-      <button class="nav-item" data-page="memory"><span data-icon="book"></span><span data-i18n="nav.memory">记忆与知识库</span></button>
-      <button class="nav-item" data-page="tasks"><span data-icon="agent"></span><span data-i18n="nav.tasks">任务</span><span class="nav-count hidden" id="nav-task-count">0</span></button>
-      <button class="nav-item" data-page="devices"><span data-icon="gamepad"></span><span data-i18n="nav.devices">设备与扩展</span></button>
+      <button class="nav-item on" data-page="chat" aria-current="page" data-i18n-title="nav.chat"><span data-icon="chat"></span><span data-i18n="nav.chat">对话</span></button>
+      <button class="nav-item" data-page="characters" data-i18n-title="nav.characters"><span data-icon="person"></span><span data-i18n="nav.characters">角色</span></button>
+      <button class="nav-item" data-page="memory" data-i18n-title="nav.memory"><span data-icon="book"></span><span data-i18n="nav.memory">记忆与知识库</span></button>
+      <button class="nav-item" data-page="tasks" data-i18n-title="nav.tasks"><span data-icon="agent"></span><span data-i18n="nav.tasks">任务</span><span class="nav-count hidden" id="nav-task-count">0</span></button>
+      <button class="nav-item" data-page="devices" data-i18n-title="nav.devices"><span data-icon="gamepad"></span><span data-i18n="nav.devices">设备与扩展</span></button>
     </div>
 
     <div class="side-chars">
@@ -47,7 +47,7 @@
         <span class="status-dot off" id="side-status-dot"></span>
         <span id="side-status-text" data-i18n="sidebar.noKey">未配置模型</span>
       </div>
-      <button id="btn-settings-menu" class="nav-item" data-page="settings">
+      <button id="btn-settings-menu" class="nav-item" data-page="settings" data-i18n-title="nav.settings">
         <span data-icon="settings"></span><span data-i18n="nav.settings">设置</span>
       </button>
     </div>
@@ -75,10 +75,10 @@
             <span data-icon="agent"></span>
           </button>
           <button id="btn-float-stage" class="icon-btn" data-i18n-title="stage.floatTip" title="显示 / 隐藏桌面展台">
-            <span data-icon="frame"></span>
+            <span data-icon="frame"></span><span class="chat-action-label" data-i18n="workspace.stage">桌面展台</span>
           </button>
           <button id="btn-realtime" class="icon-btn" data-i18n-title="chat.realtimeTitle" title="实时语音通话">
-            <span data-icon="waveform"></span>
+            <span data-icon="waveform"></span><span class="chat-action-label" data-i18n="workspace.call">语音通话</span>
           </button>
           <button id="btn-char-actions" class="icon-btn" data-i18n-title="chat.menu" title="更多">
             <span data-icon="more"></span>
@@ -161,7 +161,7 @@
             <div class="left">
               <input id="file-input" type="file" accept="image/*" class="hidden" />
               <button id="btn-agent-mode" class="chip agent-chip" aria-expanded="false" aria-haspopup="dialog" data-i18n-title="agent.computerTip" title="让角色真的操作电脑">
-                <span data-icon="agent"></span><span class="chip-label">Agent</span>
+                <span data-icon="agent"></span><span class="chip-label" data-i18n="workspace.computer">电脑操作</span>
               </button>
               <button id="btn-attach" class="icon-btn" data-i18n-title="composer.attach" title="添加图片">
                 <span data-icon="plus"></span>
@@ -727,7 +727,7 @@
       </header>
       <div class="settings-layout">
         <nav class="settings-nav" id="settings-nav">
-          <button class="on" data-sec="appearance"><span data-icon="palette"></span><span data-i18n="settings.appearance">外观与常规</span></button>
+          <button class="on" aria-current="true" data-sec="appearance"><span data-icon="palette"></span><span data-i18n="settings.appearance">外观与常规</span></button>
           <button data-sec="companion"><span data-icon="person"></span><span data-i18n="settings.companion">角色与陪伴</span></button>
           <button data-sec="models"><span data-icon="chat"></span><span data-i18n="settings.models">模型与连接</span></button>
           <button data-sec="voice"><span data-icon="speaker"></span><span data-i18n="settings.voice">语音与实时交流</span></button>
@@ -760,6 +760,30 @@
               <div class="set-row">
                 <div class="sr-text"><span class="sr-title" data-i18n="appearance.accent">强调色</span><span class="sr-desc" data-i18n="appearance.accentDesc">只用于主按钮、选中态与焦点环。</span></div>
                 <div class="sr-control"><div id="theme-presets" class="theme-presets"></div></div>
+              </div>
+              <div class="set-row visual-row">
+                <div class="sr-text"><span class="sr-title" data-i18n="appearance.visual">界面质感</span><span class="sr-desc" data-i18n="appearance.visualDesc">玻璃预设会保留内容层级，同时让背景图片透出。</span></div>
+                <div class="sr-control"><div class="seg visual-presets" id="visual-presets">
+                  <button data-visual="legacy" data-i18n="appearance.visualLegacy">经典暖纸</button>
+                  <button data-visual="paper" data-i18n="appearance.visualPaper">暖纸</button>
+                  <button data-visual="art" data-i18n="appearance.visualArt">艺术美术</button>
+                  <button data-visual="glass-clear" data-i18n="appearance.visualGlassClear">清透玻璃</button>
+                  <button data-visual="glass-soft" data-i18n="appearance.visualGlassSoft">柔雾玻璃</button>
+                </div></div>
+              </div>
+              <div class="set-row background-row">
+                <div class="sr-text"><span class="sr-title" data-i18n="appearance.background">背景图片</span><span class="sr-desc" data-i18n="appearance.backgroundDesc">仅在玻璃预设下显示。图片只保存在本机。</span></div>
+                <div class="sr-control background-control">
+                  <input id="appearance-background" type="file" accept="image/png,image/jpeg,image/webp,image/avif" />
+                  <button id="appearance-background-clear" class="ghost small-btn" data-i18n="appearance.backgroundClear">清除</button>
+                </div>
+              </div>
+              <div class="set-row glass-opacity-row">
+                <div class="sr-text"><span class="sr-title" data-i18n="appearance.glassOpacity">玻璃透明度</span><span class="sr-desc" data-i18n="appearance.glassOpacityDesc">数值越低，背景图片越明显；只对玻璃预设生效。</span></div>
+                <div class="sr-control opacity-control">
+                  <input id="appearance-glass-opacity" type="range" min="0.18" max="0.92" step="0.01" />
+                  <output id="appearance-glass-opacity-value">58%</output>
+                </div>
               </div>
               <details class="advanced">
                 <summary data-i18n="appearance.customColors">自定义颜色</summary>
@@ -1363,7 +1387,10 @@
     <h3 class="modal-title"><span class="modal-ico" data-icon="info"></span><span data-i18n="about.title">关于 AILEEN</span></h3>
     <div id="about-body" class="about-body"></div>
     <p class="hint" data-i18n="about.hint"></p>
+    <p class="hint" id="about-update-status" role="status" aria-live="polite" data-i18n="about.updateIdle">Updates are checked on startup and downloaded automatically.</p>
     <div class="modal-actions">
+      <button id="btn-check-updates" class="ghost" data-i18n="about.updateCheck">Check for updates</button>
+      <button id="btn-install-update" class="primary hidden" data-i18n="about.updateInstall">Restart to install update</button>
       <span class="spacer"></span>
       <button id="about-cancel" data-i18n="about.close">关闭</button>
     </div>

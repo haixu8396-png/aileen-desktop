@@ -32,6 +32,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Lint
+        run: npm run lint
+
       - name: Build renderer
         run: npm run build
 
@@ -189,6 +192,12 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npx electron-builder --win --publish never
+
+      - name: Verify update assets
+        shell: pwsh
+        env:
+          BUILD_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: node scripts/verify-update-assets.mjs
 
       - name: Smoke test packaged app (打包产物自检)
         shell: pwsh
@@ -350,6 +359,8 @@ jobs:
           path: |
             release/*.exe
             release/*.zip
+            release/latest.yml
+            release/*.blockmap
           if-no-files-found: error
 
       - name: Generate release notes from CHANGELOG
@@ -366,3 +377,5 @@ jobs:
           files: |
             release/*.exe
             release/*.zip
+            release/latest.yml
+            release/*.blockmap

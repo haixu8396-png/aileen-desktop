@@ -244,6 +244,9 @@ function normalizeSettings(raw, defaults) {
     appearance: {
       mode: asOneOf(appearance.mode, APPEARANCE_MODES, 'light'),
       accent: asOneOf(appearance.accent, ACCENT_IDS, 'rose'),
+      visual: asOneOf(appearance.visual, ['legacy', 'paper', 'art', 'glass-clear', 'glass-soft'], 'legacy'),
+      backgroundImage: asStr(appearance.backgroundImage, 8 * 1024 * 1024),
+      glassOpacity: asNum(appearance.glassOpacity, 0.18, 0.92, 0.58),
       reduceMotion: asBool(appearance.reduceMotion, false),
       custom: appearance.custom && typeof appearance.custom === 'object'
         ? { primary: asHex(appearance.custom.primary, '#c87898'), secondary: asHex(appearance.custom.secondary, '#a99ac7') }

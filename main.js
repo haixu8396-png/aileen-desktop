@@ -3,6 +3,7 @@
 // 职责: 窗口管理 / 本地静态文件服务(模型与头像) / 角色卡与设置持久化
 // ============================================================
 const { app, BrowserWindow, ipcMain, dialog, shell, desktopCapturer, screen, Menu, safeStorage, clipboard } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -20,6 +21,7 @@ const { menuText } = require('./shared/menu-i18n.cjs');
 const { extractZipBuffer } = require('./shared/zip.cjs');
 // 自检逻辑单独一份（src/main/self-test.cjs）—— 生产代码里不留断言
 const { attachSelfTest } = require('./src/main/self-test.cjs');
+const { createAutoUpdater } = require('./src/main/auto-updater.cjs');
 const { startStaticServer } = require('./src/main/server/static-server.cjs');
 const { createSettingsStore } = require('./src/main/storage/settings-store.cjs');
 const { createCheckpointStore } = require('./src/main/storage/checkpoint-store.cjs');
@@ -1114,6 +1116,12 @@ function registerOverlayIpc() {
 
 let mainWin = null;
 let appMenuLang = '';
+const updateService = createAutoUpdater({
+  app,
+  updater: autoUpdater,
+  getWindow: () => mainWin,
+  isSupported: () => app.isPackaged && !process.env.PORTABLE_EXECUTABLE_FILE,
+});
 
 /** 给主窗口发菜单动作（渲染层执行） */
 function sendMenuAction(action) {
@@ -1436,6 +1444,10 @@ function registerIpc() {
     appRoot: APP_ROOT,
     version: app.getVersion(),
   }));
+
+  validatedHandle('updates:status', () => updateService.getStatus());
+  validatedHandle('updates:check', () => updateService.check());
+  validatedHandle('updates:install', () => updateService.install());
 
   // 复制到剪贴板：渲染层的 navigator.clipboard 在 file:// / 无焦点时会失败，
   // 这里用主进程的 Electron clipboard 兜底（用户点「复制」必须真的复制上）。
@@ -1941,6 +1953,13 @@ app.whenReady().then(async () => {
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => permission === 'media');
 
   createWindow();
+  updateService.init();
+  if (updateService.isSupported()) {
+    const checkTimer = setTimeout(() => updateService.check(), 15000);
+    checkTimer.unref();
+    const periodicTimer = setInterval(() => updateService.check(), 6 * 60 * 60 * 1000);
+    periodicTimer.unref();
+  }
 
   // 上次退出时展台是开着的，就自动恢复（位置/尺寸沿用保存值）
   if (overlaySettings().visible) {

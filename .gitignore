@@ -5,3 +5,5 @@ data/
 characters/
 models/
 .release-body.md
+.test-user-data/
+/docs/ui-refactor/screenshots/

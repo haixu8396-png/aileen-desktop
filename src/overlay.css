@@ -144,6 +144,11 @@ html[data-theme='dark'] #ov-grip { background: rgba(241, 234, 240, 0.12); }
   pointer-events: auto;
 }
 .ov-panel.hidden { display: none; }
+.ov-panel-title {
+  font-size: 13px; font-weight: 650; color: var(--ov-text);
+  padding-bottom: 4px; border-bottom: 1px solid var(--ov-border);
+}
+.ov-sub-label { margin-top: 2px; }
 /* 「⋯」面板内容很多（37 个热键 + 145 个部件），必须能滚动，否则下面的一辈子点不到。
    高度由 flex 收缩决定（#ov-ui 已经钳住总高），min-height:0 是让它真的能缩下来。 */
 #ov-more {
@@ -156,6 +161,8 @@ html[data-theme='dark'] #ov-grip { background: rgba(241, 234, 240, 0.12); }
   scrollbar-width: thin;
   scrollbar-color: var(--ov-border) transparent;
 }
+#ov-more .ov-label { font-weight: 600; color: var(--ov-text); letter-spacing: 0; text-transform: none; }
+#ov-more .ov-label:not(.ov-sub-label) { margin-top: 5px; }
 #ov-more::-webkit-scrollbar { width: 8px; }
 #ov-more::-webkit-scrollbar-track { background: transparent; }
 #ov-more::-webkit-scrollbar-thumb { background: var(--ov-border); border-radius: 4px; }

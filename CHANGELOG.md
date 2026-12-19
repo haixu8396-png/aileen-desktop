@@ -2,6 +2,40 @@
 
 本项目所有重要改动都会记录在此，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.8.2] - 2026-12-20
+
+### Overview
+
+This is a user-interface release. It adds a Surface style setting with five looks, including an optional local background image for the glass presets, refreshes navigation, chat actions, settings, character editor, memory and task views and the narrow-window layout, and stops the Tasks page from showing the full workspace path while idle. The Windows installer build also gains in-app update checks, and a production dependency advisory is cleared.
+
+### Appearance
+
+- New Surface style presets under Settings → Appearance: Classic warm paper (the previous look), Warm paper, Art style, Clear glass and Soft glass. The glass presets blur panels so a background image shows through the content.
+- Background image: pick a PNG, JPEG, WebP or AVIF up to 8 MB; it is stored locally as part of the settings and is never uploaded. A Clear button removes it. Available with the glass presets.
+- Glass opacity slider (18%–92%) controls how translucent the glass panels are in both light and dark themes.
+- Selected navigation and settings entries use an accent bar and stay readable in both themes; screen readers get `aria-current`, and the character editor keeps the Characters entry highlighted.
+- Chat header actions now show labels (Desktop Stage, Voice Call, Computer Access) beside their icons.
+- Panels, cards, settings sections, the character editor, memory and task blocks have lighter surfaces and consistent radii; narrow windows reflow the settings navigation, setting rows and the composer instead of clipping.
+- The desktop stage "…" panel has a title and clearer section names (Model Controls, Actions and Expressions).
+
+### Tasks
+
+- The workspace path is only shown while a task is running or right after it has finished; it is cleared and hidden while idle.
+
+### Updates (Windows installer build)
+
+- Installed builds check GitHub Releases shortly after startup and every six hours, download updates in the background, and offer "Restart to install update" in About; a "Check for updates" button was added. The portable build must be updated manually.
+- Upgrading from 0.8.1 requires installing 0.8.2 manually once; releases from 0.8.2 on ship `latest.yml` and blockmap metadata for the built-in updater.
+- Release artifacts keep stable names (`AILEEN.Setup.<version>.exe` and `AILEEN.<version>.exe`), the pipeline verifies `latest.yml` against the built files, and the renderer dependencies now include `electron-updater`.
+
+### Security
+
+- DOMPurify updated to 3.5.1, clearing the high-severity advisory in the production dependency audit (eight moderate findings remain).
+
+### Verification
+
+- 76 test files / 1171 tests passing (new: task-display and auto-updater suites); lint over 201 files; production build and packaged self-test passing on both the installer and portable builds.
+
 ## [0.8.1] - 2026-11-23
 
 ### Overview
